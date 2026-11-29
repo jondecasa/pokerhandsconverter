@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
+use Laravel\Cashier\Subscription;
 
 class User extends Authenticatable
 {
@@ -94,6 +95,23 @@ class User extends Authenticatable
             ? Plan::where('slug', substr($price, 5))->first()
             : Plan::where('stripe_price_id', $price)->first();
     }
+
+    /**
+     * The current subscription when Stripe could not charge it: past_due while Stripe retries, unpaid once the
+     * retries ran out, incomplete while the first payment waits (3D Secure). Access is off until the open invoice
+     * is paid, and a second subscription must not be started meanwhile, or both could end up charged.
+     */
+    public function subscriptionWithPaymentProblem(): ?Subscription
+    {
+        $subscription = $this->subscription(config('pokerhandsconverter.subscription_name', 'default'));
+
+        return $subscription && in_array($subscription->stripe_status, self::PAYMENT_PROBLEM_STATUSES, true)
+            ? $subscription
+            : null;
+    }
+
+    /** Stripe subscription statuses that mean an invoice is waiting to be paid. */
+    public const PAYMENT_PROBLEM_STATUSES = ['past_due', 'unpaid', 'incomplete'];
 
     /**
      * @return HasMany<Conversion, $this>
