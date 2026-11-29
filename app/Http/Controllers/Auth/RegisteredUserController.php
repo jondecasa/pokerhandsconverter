@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\CaptureAttribution;
 use App\Models\User;
+use App\Support\SignupGuard;
+use App\Support\Turnstile;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,9 +21,12 @@ class RegisteredUserController extends Controller
     /**
      * Display the registration view.
      */
-    public function create(): View
+    public function create(Turnstile $turnstile): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'formStarted' => SignupGuard::stamp(),
+            'turnstileKey' => $turnstile->enabled() ? $turnstile->siteKey() : null,
+        ]);
     }
 
     /**
@@ -29,8 +34,10 @@ class RegisteredUserController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SignupGuard $guard): RedirectResponse
     {
+        $guard->check($request);
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],

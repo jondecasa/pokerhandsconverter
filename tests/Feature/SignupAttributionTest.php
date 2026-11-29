@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Plan;
 use App\Models\User;
+use App\Support\SignupGuard;
 use App\Support\SubscriptionAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,6 +21,7 @@ class SignupAttributionTest extends TestCase
             'email' => 'ana@example.com',
             'password' => 'a-long-password-1',
             'password_confirmation' => 'a-long-password-1',
+            SignupGuard::STARTED => SignupGuard::stamp(now()->subMinute()),
         ], $override));
     }
 

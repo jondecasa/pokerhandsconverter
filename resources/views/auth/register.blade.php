@@ -6,6 +6,14 @@
 
     <form method="POST" action="{{ route('register') }}">
         @csrf
+        <input type="hidden" name="{{ \App\Support\SignupGuard::STARTED }}" value="{{ $formStarted }}">
+
+        {{-- Honeypot: hidden from people and screen readers, bots fill it in. --}}
+        <div class="hidden" aria-hidden="true">
+            <label>Website <input type="text" name="{{ \App\Support\SignupGuard::HONEYPOT }}" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <x-input-error :messages="$errors->get('form')" class="mb-4" />
 
         <div>
             <x-input-label for="name" :value="__('Name')" />
@@ -37,6 +45,14 @@
             <x-text-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
+
+        @if ($turnstileKey)
+            <div class="mt-4">
+                <div class="cf-turnstile" data-sitekey="{{ $turnstileKey }}" data-size="flexible" data-theme="light"></div>
+                <x-input-error :messages="$errors->get('captcha')" class="mt-2" />
+            </div>
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        @endif
 
         <div class="mt-6">
             <x-primary-button class="w-full justify-center">
