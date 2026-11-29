@@ -27,6 +27,7 @@ class ProfileController extends Controller
             'onGracePeriod' => (bool) $subscription?->onGracePeriod(),
             'onFreePlan' => str_starts_with((string) $subscription?->stripe_id, 'free_'),
             'subscription' => $subscription,
+            'paymentProblem' => (bool) $user->subscriptionWithPaymentProblem(),
         ]);
     }
 

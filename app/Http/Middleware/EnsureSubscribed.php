@@ -20,7 +20,9 @@ class EnsureSubscribed
         if (! $user || ! $user->subscribed($name)) {
             return redirect()
                 ->route('subscription.plans')
-                ->with('status', 'You need an active subscription to use the converter.');
+                ->with('status', $user?->subscriptionWithPaymentProblem()
+                    ? 'Your last payment did not go through. Pay the pending invoice to use the converter again.'
+                    : 'You need an active subscription to use the converter.');
         }
 
         return $next($request);

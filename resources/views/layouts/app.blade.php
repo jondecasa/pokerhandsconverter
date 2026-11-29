@@ -84,6 +84,8 @@
                     </a>
                 </header>
 
+                <x-payment-problem-banner />
+
                 <main>
                     {{ $slot }}
                 </main>

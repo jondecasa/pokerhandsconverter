@@ -24,6 +24,12 @@
                     <a href="{{ route('billing') }}" class="underline">Manage billing</a> or
                     <a href="{{ route('convert.create') }}" class="underline">start converting</a>.
                 </div>
+            @elseif ($paymentProblem)
+                <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-4 text-sm">
+                    You already have a subscription; only its last payment failed, so there is no need to subscribe again.
+                    <a href="{{ route('billing.pay') }}" class="font-semibold underline">Pay the pending invoice</a>
+                    and your access comes back straight away.
+                </div>
             @elseif ($trialUsed)
                 <div class="bg-slate-50 border border-slate-200 text-slate-600 rounded-lg p-4 text-sm">
                     You've already used your free trial on this account, so a new subscription starts billing right away.
@@ -53,6 +59,8 @@
 
                         @if ($currentPrice && $currentPrice === $plan->priceKey())
                             <span class="mt-6 inline-flex justify-center px-4 py-2 bg-gray-100 text-gray-600 text-sm rounded-md">Current package</span>
+                        @elseif ($paymentProblem)
+                            <span class="mt-6 inline-flex justify-center px-4 py-2 bg-gray-100 text-gray-500 text-sm rounded-md text-center">Pay your pending invoice first</span>
                         @else
                             <form method="POST" action="{{ route('subscription.checkout', $plan) }}" class="mt-6">
                                 @csrf

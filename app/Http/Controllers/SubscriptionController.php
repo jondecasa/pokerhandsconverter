@@ -6,10 +6,12 @@ use App\Models\Plan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Laravel\Cashier\Checkout;
 use Laravel\Cashier\Exceptions\IncompletePayment;
+use Throwable;
 
 class SubscriptionController extends Controller
 {
@@ -23,6 +25,7 @@ class SubscriptionController extends Controller
             'currentPrice' => $user?->subscription($name)?->stripe_price,
             'subscribed' => (bool) $user?->subscribed($name),
             'trialUsed' => (bool) $user?->hasUsedTrial(),
+            'paymentProblem' => (bool) $user?->subscriptionWithPaymentProblem(),
         ]);
     }
 
@@ -41,6 +44,12 @@ class SubscriptionController extends Controller
             return $user->hasStripeId()
                 ? redirect()->route('billing')
                 : redirect()->route('dashboard');
+        }
+
+        // Stripe keeps retrying the unpaid invoice: a new subscription now could get charged on top of it.
+        if ($user->subscriptionWithPaymentProblem()) {
+            return redirect()->route('subscription.plans')
+                ->with('status', 'Your last payment did not go through. Pay the pending invoice to get your subscription back — there is no need to subscribe again.');
         }
 
         // Free ($0, no Stripe price) package — grant access locally, no checkout.
@@ -100,6 +109,32 @@ class SubscriptionController extends Controller
         }
 
         return $user->redirectToBillingPortal(route('dashboard'));
+    }
+
+    /**
+     * Send a customer whose payment failed straight to Stripe's page for the open invoice, where they can pay it
+     * with another card. Paying it reactivates the subscription (the webhook updates it here). Falls back to the
+     * billing portal when there is no open invoice or Stripe cannot be reached.
+     */
+    public function payPending(Request $request): RedirectResponse
+    {
+        $subscription = $request->user()->subscriptionWithPaymentProblem();
+
+        if (! $subscription) {
+            return redirect()->route('dashboard');
+        }
+
+        try {
+            $invoice = $subscription->latestInvoice()?->asStripeInvoice();
+
+            if ($invoice && $invoice->status === 'open' && filled($invoice->hosted_invoice_url)) {
+                return redirect()->away($invoice->hosted_invoice_url);
+            }
+        } catch (Throwable $e) {
+            Log::warning('Could not open the pending invoice', ['subscription' => $subscription->stripe_id, 'error' => $e->getMessage()]);
+        }
+
+        return redirect()->route('billing');
     }
 
     /**
