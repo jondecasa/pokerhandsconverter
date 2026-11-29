@@ -41,6 +41,13 @@ return [
         'chat_id' => env('TELEGRAM_CHAT_ID'),
     ],
 
+    // Invisible CAPTCHA on the sign-up form: Cloudflare dashboard > Turnstile > add widget for the domain.
+    // Leave both empty to switch it off (local development, tests).
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
     // Visit statistics without cookies: add the site in Cloudflare Web Analytics and paste the token of its snippet.
     'cloudflare' => [
         'analytics_token' => env('CLOUDFLARE_ANALYTICS_TOKEN'),
