@@ -68,4 +68,50 @@ class AdminSubscribersTest extends TestCase
             ->assertSee('Files imported')
             ->assertSeeInOrder(['Monthly Mo', 'mo@example.com', '3']);
     }
+
+    #[Test]
+    public function subscribers_can_be_filtered_by_package_and_by_status(): void
+    {
+        $low = Plan::factory()->create(['name' => 'Low Stakes', 'slug' => 'low', 'stripe_price_id' => 'price_low']);
+        $all = Plan::factory()->create(['name' => 'All Stakes', 'slug' => 'all', 'stripe_price_id' => 'price_all']);
+
+        $make = function (string $name, Plan $plan, array $attributes) {
+            Subscription::factory()->for(User::factory()->create(['name' => $name]), 'user')
+                ->create(['type' => 'default', 'stripe_price' => $plan->priceKey()] + $attributes);
+        };
+        $make('Active Ann', $low, ['stripe_status' => 'active']);
+        $make('Trial Tom', $low, ['stripe_status' => 'trialing', 'trial_ends_at' => now()->addDays(3)]);
+        $make('Failed Fay', $all, ['stripe_status' => 'past_due']);
+        $make('Gone Gus', $all, ['stripe_status' => 'canceled', 'ends_at' => now()->subDay()]);
+        $make('Leaving Lea', $low, ['stripe_status' => 'active', 'ends_at' => now()->addWeek()]);
+
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get('/admin/subscribers')
+            ->assertOk()
+            ->assertSee(['Active Ann', 'Trial Tom', 'Failed Fay', 'Gone Gus', 'Leaving Lea'])
+            ->assertSee('Low Stakes (3)')
+            ->assertSee('All Stakes (2)')
+            ->assertSee('Payment failed (1)');
+
+        $this->actingAs($admin)->get('/admin/subscribers?package=all')
+            ->assertSee(['Failed Fay', 'Gone Gus'])
+            ->assertDontSee('Active Ann')
+            ->assertSee('Payment failed (1)')
+            ->assertSee('Active (0)');
+
+        $this->actingAs($admin)->get('/admin/subscribers?status=payment_failed')
+            ->assertSee('Failed Fay')
+            ->assertDontSee(['Active Ann', 'Gone Gus', 'Trial Tom'])
+            ->assertSee('Low Stakes (0)');
+
+        $this->actingAs($admin)->get('/admin/subscribers?package=low&status=canceling')
+            ->assertSee('Leaving Lea')
+            ->assertDontSee(['Active Ann', 'Trial Tom'])
+            ->assertSee('1 of 5');
+
+        $this->actingAs($admin)->get('/admin/subscribers?package=nope&status=nope')
+            ->assertOk()
+            ->assertSee('5 of 5');
+    }
 }

@@ -182,7 +182,7 @@ class AdminEmailTest extends TestCase
     }
 
     #[Test]
-    public function cancelled_subscribers_get_an_email_link_in_the_subscribers_table(): void
+    public function every_subscriber_gets_an_email_link_in_the_subscribers_table(): void
     {
         $active = User::factory()->create(['email' => 'active@example.com']);
         $gone = User::factory()->create(['email' => 'gone@example.com']);
@@ -195,6 +195,6 @@ class AdminEmailTest extends TestCase
         $html = $this->actingAs($this->admin())->get('/admin/subscribers')->assertOk()->getContent();
 
         $this->assertStringContainsString('emails/create?to=gone%40example.com', $html);
-        $this->assertStringNotContainsString('to=active%40example.com', $html);
+        $this->assertStringContainsString('emails/create?to=active%40example.com', $html);
     }
 }
