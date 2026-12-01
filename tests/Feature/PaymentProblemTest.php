@@ -108,6 +108,36 @@ class PaymentProblemTest extends TestCase
     }
 
     #[Test]
+    public function cancelling_after_a_failed_payment_does_not_unlock_the_converter_until_the_period_ends(): void
+    {
+        $user = $this->customer('past_due');
+        $user->subscriptions()->first()->update(['ends_at' => now()->addWeeks(3)]);
+        $user->refresh();
+
+        $this->assertFalse($user->subscribed());
+        $this->actingAs($user)->get(route('convert.create'))
+            ->assertRedirect(route('subscription.plans'))
+            ->assertSessionHas('status', 'Your last payment did not go through. Pay the pending invoice to use the converter again.');
+        $this->actingAs($user)->get('/profile')->assertSee('Pay now')->assertDontSee('access ends');
+
+        $admin = User::factory()->create(['email_verified_at' => now(), 'is_admin' => true]);
+        $this->actingAs($admin)->get('/admin/subscribers?status=payment_failed')->assertSee($user->email);
+        $this->actingAs($admin)->get('/admin/subscribers?status=canceling')->assertDontSee($user->email);
+    }
+
+    #[Test]
+    public function a_paid_up_customer_who_cancels_keeps_access_until_the_period_ends(): void
+    {
+        $user = $this->customer('active');
+        $user->subscriptions()->first()->update(['ends_at' => now()->addWeeks(3)]);
+
+        $this->assertTrue($user->refresh()->subscribed());
+        $this->assertTrue($user->subscribed('default', 'price_all'));
+        $this->assertFalse($user->subscribed('default', 'price_low'));
+        $this->actingAs($user)->get(route('convert.create'))->assertOk();
+    }
+
+    #[Test]
     public function pay_now_falls_back_to_the_billing_portal_when_the_invoice_cannot_be_fetched(): void
     {
         $this->actingAs($this->customer('past_due'))->get(route('billing.pay'))->assertRedirect(route('billing'));

@@ -114,6 +114,22 @@ class User extends Authenticatable
     public const PAYMENT_PROBLEM_STATUSES = ['past_due', 'unpaid', 'incomplete'];
 
     /**
+     * Cashier's check, minus one loophole: Cashier treats any subscription with a future ends_at as a valid grace
+     * period, even when its invoice was never paid. A customer whose payment failed and who then cancels (which
+     * schedules the end for the close of the unpaid period) would otherwise get the converter free until that date.
+     */
+    public function subscribed(string $type = 'default', ?string $price = null): bool
+    {
+        $subscription = $this->subscription($type);
+
+        if ($subscription && in_array($subscription->stripe_status, self::PAYMENT_PROBLEM_STATUSES, true)) {
+            return false;
+        }
+
+        return ! is_null($subscription) && $subscription->valid() && (! $price || $subscription->hasPrice($price));
+    }
+
+    /**
      * @return HasMany<Conversion, $this>
      */
     public function conversions(): HasMany

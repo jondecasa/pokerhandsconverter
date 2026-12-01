@@ -73,14 +73,17 @@ class SubscriberController extends Controller
         ]);
     }
 
-    /** Same order as the badge in the table: a trial or a scheduled cancellation wins over the raw Stripe status. */
+    /**
+     * Same order as the badge in the table. An unpaid invoice wins over a scheduled cancellation (that customer has
+     * no access, so "canceling" would mislead); a trial wins over the raw Stripe status.
+     */
     public static function statusKey(Subscription $subscription): string
     {
         return match (true) {
             $subscription->onTrial() => 'trial',
+            ! $subscription->ended() && in_array($subscription->stripe_status, User::PAYMENT_PROBLEM_STATUSES, true) => 'payment_failed',
             $subscription->onGracePeriod() => 'canceling',
             $subscription->ended() => 'canceled',
-            in_array($subscription->stripe_status, User::PAYMENT_PROBLEM_STATUSES, true) => 'payment_failed',
             $subscription->active() => 'active',
             default => 'other',
         };
