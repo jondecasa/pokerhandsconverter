@@ -64,7 +64,7 @@ return [
     ],
 
     // Hard limit for uploaded files (kilobytes).
-    'max_upload_kb' => (int) env('CONVERTER_MAX_UPLOAD_KB', 20480),
+    'max_upload_kb' => (int) env('CONVERTER_MAX_UPLOAD_KB', 51200),
 
     /*
     |--------------------------------------------------------------------------

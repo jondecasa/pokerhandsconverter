@@ -49,7 +49,7 @@ published: true
 
 你下載到的是 CoinPoker 自己的格式，它和追蹤軟體預期的 PokerStars 風格相近但不相同：標頭、貨幣符號、玩家行與時間戳記都不一樣。這就是為什麼直接匯入原始檔常常失敗，或讓數據出錯。
 
-[PokerHandsConverter](/zh-hant) 幾秒鐘就能把檔案改寫成 PokerTracker 4 等追蹤軟體讀得懂的格式。如果你已經試著匯入並遇到「Invalid pot size」錯誤，[這篇修正說明](/zh-hant/blog/fix-invalid-pot-size-error-coinpoker-import) 解釋了原因。如果你還沒選好追蹤軟體，[CoinPoker 玩家該用 PokerTracker 4 還是 Hold'em Manager 3？](/zh-hant/blog/pokertracker-4-vs-holdem-manager-3-coinpoker) 比較了兩者。
+[PokerHandsConverter](/zh-hant) 這個 [CoinPoker 牌譜轉換器](/zh-hant/blog/coinpoker-hand-converter) 幾秒鐘就能把檔案改寫成 PokerTracker 4 等追蹤軟體讀得懂的格式。如果你已經試著匯入並遇到「Invalid pot size」錯誤，[這篇修正說明](/zh-hant/blog/fix-invalid-pot-size-error-coinpoker-import) 解釋了原因。如果你還沒選好追蹤軟體，[CoinPoker 玩家該用 PokerTracker 4 還是 Hold'em Manager 3？](/zh-hant/blog/pokertracker-4-vs-holdem-manager-3-coinpoker) 比較了兩者。
 
 ## 如果出了問題
 

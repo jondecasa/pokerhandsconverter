@@ -10,6 +10,18 @@
                 <div class="bg-green-50 border border-green-200 text-green-800 rounded-lg p-4">{{ session('status') }}</div>
             @endif
 
+            @if ($upgradePlan)
+                <div class="rounded-lg border border-amber-300 bg-amber-50 p-4 sm:p-5" data-upgrade-offer>
+                    <p class="text-sm text-amber-900">{{ $errors->first('file') }}</p>
+                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                        <a href="{{ route('subscription.upgrade', $upgradePlan) }}" class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+                            Upgrade to {{ $upgradePlan->name }} — {{ $upgradePlan->priceLabel() }}/{{ $upgradePlan->interval }}
+                        </a>
+                        <span class="text-xs text-amber-800">You'll see the exact amount before anything changes.</span>
+                    </div>
+                </div>
+            @endif
+
             <div class="pc-card p-4 sm:p-6">
                 <p class="text-sm text-gray-600 mb-4">
                     Upload a <strong>CoinPoker</strong> hand-history <code>.txt</code> file. You will get back a
@@ -41,7 +53,9 @@
                                @change="const f = $event.target.files[0]; tooBig = f && f.size > maxBytes ? 'That file is ' + (f.size / 1048576).toFixed(1) + ' MB and the limit is ' + (maxBytes / 1048576).toFixed(1) + ' MB. Split the hand history into smaller files.' : ''"
                                class="mt-1 block w-full text-sm text-gray-700 border border-gray-300 rounded-md cursor-pointer focus:outline-none" />
                         <p x-show="tooBig" x-cloak x-text="tooBig" class="mt-2 text-sm text-red-600"></p>
-                        <x-input-error :messages="$errors->get('file')" class="mt-2" />
+                        @unless ($upgradePlan)
+                            <x-input-error :messages="$errors->get('file')" class="mt-2" />
+                        @endunless
                     </div>
 
                     <div>

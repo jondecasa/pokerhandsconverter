@@ -47,7 +47,7 @@ Because CoinPoker doesn't write real-time hand histories, there is no live feed 
 
 What you download is in CoinPoker's own dialect, which is close to the PokerStars-style format trackers expect but not the same: the header, the currency sign, the player lines and the timestamps all differ. That's why importing the raw file often fails or produces wrong stats.
 
-[PokerHandsConverter](/) rewrites the file into a format PokerTracker 4 and similar trackers read, in a few seconds. If you've already tried to import and hit an "Invalid pot size" error, [this fix](/blog/fix-invalid-pot-size-error-coinpoker-import) explains the cause. And if you haven't picked a tracker yet, [PokerTracker 4 vs Hold'em Manager 3 for CoinPoker](/blog/pokertracker-4-vs-holdem-manager-3-coinpoker) compares the two.
+[PokerHandsConverter](/), a [CoinPoker hand converter](/blog/coinpoker-hand-converter), rewrites the file into a format PokerTracker 4 and similar trackers read, in a few seconds. If you've already tried to import and hit an "Invalid pot size" error, [this fix](/blog/fix-invalid-pot-size-error-coinpoker-import) explains the cause. And if you haven't picked a tracker yet, [PokerTracker 4 vs Hold'em Manager 3 for CoinPoker](/blog/pokertracker-4-vs-holdem-manager-3-coinpoker) compares the two.
 
 ## If something goes wrong
 

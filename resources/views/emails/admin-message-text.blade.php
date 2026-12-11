@@ -3,7 +3,7 @@
 {!! trim($body) !!}
 
 @if ($withButton)
-See the plans: {{ $buttonUrl }}
+{{ $buttonLabel ?? 'See the plans' }}: {!! $buttonUrl !!}
 
 @endif
 Best,

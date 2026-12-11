@@ -94,7 +94,7 @@
                     </div>
 
                     <p class="mt-4 text-xs text-slate-400">
-                        {{ $trialDays > 0 ? __('No card required for the trial.').' ' : '' }}{{ __('Cancel anytime.') }}
+                        {{ __('Cancel anytime.') }}
                     </p>
                 </div>
 
