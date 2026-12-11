@@ -66,6 +66,10 @@ return [
     // Hard limit for uploaded files (kilobytes).
     'max_upload_kb' => (int) env('CONVERTER_MAX_UPLOAD_KB', 51200),
 
+    // Files bigger than this (kilobytes) are converted in the background by the queue worker, with a progress
+    // page, instead of while the browser waits.
+    'async_threshold_kb' => (int) env('CONVERTER_ASYNC_THRESHOLD_KB', 5120),
+
     /*
     |--------------------------------------------------------------------------
     | Languages of the public site

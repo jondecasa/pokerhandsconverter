@@ -39,7 +39,7 @@
                         <div class="min-w-0 flex-1">
                             <a href="{{ route('conversions.show', $conversion) }}" class="block truncate text-sm text-indigo-600 hover:underline">{{ $conversion->original_filename }}</a>
                             <div class="mt-0.5 text-xs text-gray-400">
-                                {{ $conversion->hand_count }} hands · {{ $conversion->created_at->diffForHumans() }}
+                                @if ($conversion->isProcessing()) <span class="text-indigo-600">Converting… {{ $conversion->progress }}%</span> @else {{ $conversion->hand_count }} hands @endif · {{ $conversion->created_at->diffForHumans() }}
                                 @if ($conversion->warning_count) · <span class="text-amber-600">{{ $conversion->warning_count }} warnings</span> @endif
                             </div>
                         </div>
