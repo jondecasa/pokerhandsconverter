@@ -63,6 +63,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // route can't be opened that way, and it also breaks the post-login
     // redirect-back for a logged-out visitor.
     Route::match(['get', 'post'], '/subscribe/{plan}', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::get('/subscription/upgrade/{plan}', [SubscriptionController::class, 'upgrade'])->name('subscription.upgrade');
+    Route::post('/subscription/upgrade/{plan}', [SubscriptionController::class, 'confirmUpgrade'])->middleware('throttle:5,1')->name('subscription.upgrade.confirm');
     Route::get('/subscription/success', [SubscriptionController::class, 'success'])->name('subscription.success');
     Route::get('/billing', [SubscriptionController::class, 'billingPortal'])->name('billing');
     Route::get('/billing/pay', [SubscriptionController::class, 'payPending'])->name('billing.pay');

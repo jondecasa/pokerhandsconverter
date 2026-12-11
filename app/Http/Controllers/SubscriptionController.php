@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Plan;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
@@ -11,6 +12,8 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Laravel\Cashier\Checkout;
 use Laravel\Cashier\Exceptions\IncompletePayment;
+use Laravel\Cashier\Subscription;
+use Stripe\Exception\CardException;
 use Throwable;
 
 class SubscriptionController extends Controller
@@ -70,6 +73,92 @@ class SubscriptionController extends Controller
                 'plan' => "The \"{$plan->name}\" package costs money but has no Stripe price set. Add one in Admin → Packages.",
             ]);
         }
+
+        return $this->stripeCheckout($user, $plan);
+    }
+
+    /**
+     * Confirmation page before moving a subscriber to a bigger package: says what is charged today and from then on.
+     */
+    public function upgrade(Request $request, Plan $plan): View|RedirectResponse
+    {
+        $subscription = $this->upgradeableSubscription($request->user(), $plan);
+
+        if (! $subscription) {
+            return redirect()->route('subscription.plans');
+        }
+
+        $isFree = str_starts_with((string) $subscription->stripe_id, 'free_');
+        $dueNow = null;
+
+        if (! $isFree && ! $subscription->onTrial()) {
+            try {
+                $dueNow = $subscription->alwaysInvoice()->previewInvoice($plan->stripe_price_id)?->amountDue();
+            } catch (Throwable $e) {
+                Log::warning('Could not preview the upgrade for user '.$request->user()->id.': '.$e->getMessage());
+            }
+        }
+
+        return view('subscription.upgrade', [
+            'plan' => $plan,
+            'current' => $request->user()->currentPlan(),
+            'subscription' => $subscription,
+            'isFree' => $isFree,
+            'dueNow' => $dueNow,
+        ]);
+    }
+
+    public function confirmUpgrade(Request $request, Plan $plan): RedirectResponse|Redirector|Checkout
+    {
+        $user = $request->user();
+        $subscription = $this->upgradeableSubscription($user, $plan);
+
+        if (! $subscription) {
+            return redirect()->route('subscription.plans');
+        }
+
+        // A free package has nothing to swap in Stripe: the paid one starts with a normal checkout.
+        if (str_starts_with((string) $subscription->stripe_id, 'free_')) {
+            return $this->stripeCheckout($user, $plan);
+        }
+
+        try {
+            // On trial nothing is charged yet. Otherwise charge the difference now, and if the card is declined
+            // leave the subscription as it was instead of leaving the customer past_due and locked out.
+            $subscription->onTrial()
+                ? $subscription->swap($plan->stripe_price_id)
+                : $subscription->errorIfPaymentFails()->swapAndInvoice($plan->stripe_price_id);
+        } catch (CardException|IncompletePayment $e) {
+            Log::info('Upgrade declined for user '.$user->id.': '.$e->getMessage());
+
+            return redirect()->route('subscription.upgrade', $plan)
+                ->withErrors(['upgrade' => 'The payment did not go through, so nothing has changed. Update your payment method and try again.']);
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->route('subscription.upgrade', $plan)
+                ->withErrors(['upgrade' => 'We could not change your package just now. Nothing has changed; please try again in a moment.']);
+        }
+
+        return redirect()->route('convert.create')
+            ->with('status', "You're now on {$plan->name}. Upload your file again.");
+    }
+
+    /** The user's live subscription, only if this package is a public, paid step up from the one they have. */
+    private function upgradeableSubscription(User $user, Plan $plan): ?Subscription
+    {
+        $name = config('pokerhandsconverter.subscription_name', 'default');
+        $current = $user->currentPlan();
+
+        $isStepUp = $plan->is_active && $plan->is_visible && filled($plan->stripe_price_id)
+            && $current && (float) $plan->price > (float) $current->price;
+
+        return $isStepUp && $user->subscribed($name) ? $user->subscription($name) : null;
+    }
+
+    private function stripeCheckout(User $user, Plan $plan): Checkout
+    {
+        $name = config('pokerhandsconverter.subscription_name', 'default');
 
         $builder = $user->newSubscription($name, $plan->stripe_price_id);
         if ($plan->effectiveTrialDays() > 0 && ! $user->hasUsedTrial()) {

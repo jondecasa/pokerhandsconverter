@@ -33,7 +33,7 @@ class AdminMessage extends Mailable
         return new Content(
             view: 'emails.admin-message',
             text: 'emails.admin-message-text',
-            with: ['paragraphs' => $this->paragraphs(), 'buttonUrl' => route('pricing')],
+            with: ['paragraphs' => $this->paragraphs(), 'buttonUrl' => route('pricing'), 'buttonLabel' => 'See the plans'],
         );
     }
 

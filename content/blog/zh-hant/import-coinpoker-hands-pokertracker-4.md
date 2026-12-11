@@ -41,7 +41,7 @@ CoinPoker 的現金桌與錦標賽要分開下載，所以兩種都打的話，�
 
 - **完全沒有匯入。** 用文字編輯器開啟檔案。它應該是純文字，每手牌以 `CoinPoker Hand #` 開頭。如果是壓縮檔或看起來是空的，很可能該日期範圍內沒有那種遊戲類型的牌。
 - **部分牌出現錯誤。** 如果很多手牌出現「Invalid pot size」訊息，通常只有一個特定原因，請見 [修正匯入 CoinPoker 手牌時的「Invalid Pot Size」錯誤](/zh-hant/blog/fix-invalid-pot-size-error-coinpoker-import)。
-- **牌譜匯入了但數字看起來不對。** CoinPoker 的格式與追蹤軟體所圍繞的 PokerStars 風格不同：標頭、₮ 貨幣符號、玩家行與時間戳記都不一樣。[PokerHandsConverter](/zh-hant) 會在你匯入之前，幾秒鐘內把檔案改寫成 PokerTracker 4 讀得懂的格式。
+- **牌譜匯入了但數字看起來不對。** CoinPoker 的格式與追蹤軟體所圍繞的 PokerStars 風格不同：標頭、₮ 貨幣符號、玩家行與時間戳記都不一樣。[PokerHandsConverter](/zh-hant) 這個 [CoinPoker 牌譜轉換器](/zh-hant/blog/coinpoker-hand-converter) 會在你匯入之前，幾秒鐘內把檔案改寫成 PokerTracker 4 讀得懂的格式。
 
 ## 你得不到的東西
 

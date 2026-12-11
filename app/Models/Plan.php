@@ -90,6 +90,26 @@ class Plan extends Model
         return ((float) $m[1]) / 100;
     }
 
+    /** Whether a cash game with this big blind is within the package's stakes. */
+    public function coversBigBlind(float $bigBlind): bool
+    {
+        $cap = $this->stakesCapBigBlind();
+
+        return $cap === null || $bigBlind <= $cap + 1e-9;
+    }
+
+    /**
+     * The cheapest public package that costs more than the current one and covers this big blind: what to offer
+     * somebody whose file is above their stakes. Null when nothing on sale would let them convert it.
+     */
+    public static function upgradeFor(?self $current, float $bigBlind): ?self
+    {
+        return static::visible()->whereNotNull('stripe_price_id')->orderBy('price')->get()
+            ->first(fn (self $plan) => filled($plan->stripe_price_id)
+                && (float) $plan->price > (float) ($current?->price ?? 0)
+                && $plan->coversBigBlind($bigBlind));
+    }
+
     /** @return array<int, string> */
     public function featureList(): array
     {

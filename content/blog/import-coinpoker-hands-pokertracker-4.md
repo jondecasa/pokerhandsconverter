@@ -39,7 +39,7 @@ After your first full download, request only the new date range each time. Small
 
 - **Nothing imports.** Open the file in a text editor. It should be plain text, with hands that start with `CoinPoker Hand #`. If it's an archive or looks empty, the date range probably had no hands for that game type.
 - **Errors on some hands.** An "Invalid pot size" message on many hands usually has one specific cause, explained in [fixing "Invalid Pot Size" errors on CoinPoker imports](/blog/fix-invalid-pot-size-error-coinpoker-import).
-- **Hands import but the numbers look off.** CoinPoker's format differs from the PokerStars-style layout trackers are built around: the header, the ₮ currency sign, the player lines and the timestamps. [PokerHandsConverter](/) rewrites the file into a format PokerTracker 4 reads, in a few seconds, before you import.
+- **Hands import but the numbers look off.** CoinPoker's format differs from the PokerStars-style layout trackers are built around: the header, the ₮ currency sign, the player lines and the timestamps. [PokerHandsConverter](/), a [CoinPoker hand converter](/blog/coinpoker-hand-converter), rewrites the file into a format PokerTracker 4 reads, in a few seconds, before you import.
 
 ## What you won't get
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\ConversionFeedback;
 use App\Models\Conversion;
 use App\Models\ConversionFailure;
+use App\Models\Plan;
 use App\Poker\CoinPokerConverter;
 use App\Poker\ConverterOptions;
 use App\Support\UploadLimits;
@@ -29,6 +30,8 @@ class ConverterController extends Controller
             // What the server really takes (PHP's limits can be below the app's), so the page never promises more.
             'maxUploadKb' => UploadLimits::effectiveKb(),
             'stakesCap' => $user->currentPlan()?->stakes_cap,
+            // Set right after an upload was turned down for its stakes.
+            'upgradePlan' => session('upgradePlan') ? Plan::visible()->where('slug', session('upgradePlan'))->first() : null,
             'heroName' => $user->heroName(),
             'includeBombPots' => (bool) $user->pref('include_bomb_pots', true),
             'includeSplashPots' => (bool) $user->pref('include_splash_pots', true),
@@ -121,15 +124,17 @@ class ConverterController extends Controller
             }
 
             // Stakes gate: the file may not exceed the package's stake cap.
-            $cap = $user->currentPlan()?->stakesCapBigBlind();
+            $current = $user->currentPlan();
             $maxBb = $result->maxCashBigBlind();
-            if ($cap !== null && $maxBb !== null && $maxBb > $cap + 1e-9) {
-                $capLabel = $user->currentPlan()->stakes_cap;
+            if ($current !== null && $maxBb !== null && ! $current->coversBigBlind($maxBb)) {
+                $capLabel = $current->stakes_cap;
                 $fileLabel = $result->maxCashStakeLevel();
+                $upgrade = Plan::upgradeFor($current, $maxBb);
 
                 return $this->reject($request, $uploaded, 'stakes_cap',
                     "This file contains {$fileLabel} hands but your package covers up to {$capLabel}. Upgrade your package to convert it.",
-                    "File stake level {$fileLabel}, package cap {$capLabel}, {$result->handCount} hand(s).");
+                    "File stake level {$fileLabel}, package cap {$capLabel}, {$result->handCount} hand(s).")
+                    ->with('upgradePlan', $upgrade?->slug);
             }
 
             $path = 'conversions/'.$user->id.'/'.Str::uuid()->toString().'.txt';
