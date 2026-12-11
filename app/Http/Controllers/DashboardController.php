@@ -12,10 +12,10 @@ class DashboardController extends Controller
         $user = $request->user();
 
         return view('dashboard', [
-            'recent' => $user->conversions()->latest()->take(10)->get(),
+            'recent' => $user->conversions()->notFailed()->latest()->take(10)->get(),
             'stats' => [
-                'files' => $user->conversions()->count(),
-                'hands' => (int) $user->conversions()->sum('hand_count'),
+                'files' => $user->conversions()->done()->count(),
+                'hands' => (int) $user->conversions()->done()->sum('hand_count'),
             ],
         ]);
     }

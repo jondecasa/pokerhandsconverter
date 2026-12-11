@@ -44,7 +44,33 @@
                 </div>
 
                 <form method="POST" action="{{ route('convert.store') }}" enctype="multipart/form-data" class="space-y-4"
-                      x-data="{ maxBytes: {{ $maxUploadKb * 1024 }}, tooBig: '' }">
+                      x-data="{
+                          maxBytes: {{ $maxUploadKb * 1024 }}, tooBig: '', uploading: false, percent: 0, sent: '', total: '', failure: '',
+                          send(form) {
+                              // Plain browsers (or a failed XHR) fall back to the ordinary form post.
+                              if (! window.XMLHttpRequest || ! window.FormData) { form.submit(); return; }
+                              const xhr = new XMLHttpRequest();
+                              this.failure = ''; this.uploading = true; this.percent = 0;
+                              xhr.upload.onprogress = (e) => {
+                                  if (! e.lengthComputable) return;
+                                  this.percent = Math.min(100, Math.round(e.loaded / e.total * 100));
+                                  this.sent = (e.loaded / 1048576).toFixed(1); this.total = (e.total / 1048576).toFixed(1);
+                              };
+                              xhr.onload = () => {
+                                  let body = null;
+                                  try { body = JSON.parse(xhr.responseText); } catch (e) {}
+                                  if (body && body.redirect) { window.location.href = body.redirect; return; }
+                                  this.uploading = false;
+                                  this.failure = (body && body.errors && body.errors.file && body.errors.file[0])
+                                      || (xhr.status === 413 ? 'That file is too big for the server.' : 'The upload failed. Please try again.');
+                              };
+                              xhr.onerror = () => { this.uploading = false; this.failure = 'The upload was interrupted. Check your connection and try again.'; };
+                              xhr.open('POST', form.action);
+                              xhr.setRequestHeader('Accept', 'application/json');
+                              xhr.send(new FormData(form));
+                          }
+                      }"
+                      @submit.prevent="send($el)">
                     @csrf
 
                     <div>
@@ -86,7 +112,19 @@
                         <p class="text-xs text-gray-400">Your choice is saved for next time.</p>
                     </fieldset>
 
-                    <button type="submit" :disabled="tooBig !== ''"
+                    <p x-show="failure" x-cloak x-text="failure" class="text-sm text-red-600" data-upload-failure></p>
+
+                    <div x-show="uploading" x-cloak data-upload-progress>
+                        <div class="flex justify-between text-xs text-gray-600">
+                            <span x-text="percent < 100 ? 'Uploading…' : 'Upload finished, starting the conversion…'"></span>
+                            <span x-show="total" x-text="sent + ' / ' + total + ' MB · ' + percent + '%'"></span>
+                        </div>
+                        <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                            <div class="h-full bg-indigo-600 transition-all" :style="'width:' + percent + '%'"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" :disabled="tooBig !== '' || uploading"
                             class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50">
                         Convert
                     </button>

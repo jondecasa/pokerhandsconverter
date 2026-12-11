@@ -32,7 +32,7 @@ class SubscriberController extends Controller
 
         $all = Subscription::query()
             ->where('type', config('pokerhandsconverter.subscription_name', 'default'))
-            ->with(['user' => fn ($query) => $query->withCount('conversions')])
+            ->with(['user' => fn ($query) => $query->withCount(['conversions' => fn ($conversions) => $conversions->where('status', 'done')])])
             ->latest()
             ->get()
             ->each(function (Subscription $subscription) use ($plansByPriceKey) {

@@ -76,6 +76,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/convert', [ConverterController::class, 'create'])->name('convert.create');
         Route::post('/convert', [ConverterController::class, 'store'])->name('convert.store');
         Route::get('/conversions/{conversion}', [ConverterController::class, 'show'])->name('conversions.show');
+        Route::get('/conversions/{conversion}/status', [ConverterController::class, 'status'])->name('conversions.status');
         Route::get('/conversions/{conversion}/download', [ConverterController::class, 'download'])->name('conversions.download');
         Route::delete('/conversions/{conversion}', [ConverterController::class, 'destroy'])->name('conversions.destroy');
         Route::post('/conversions/{conversion}/feedback', [ConverterController::class, 'feedback'])

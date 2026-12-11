@@ -33,7 +33,7 @@ class SendExportGuide extends Command
                 && $user->export_guide_sent_at === null
                 && $user->subscribed($name)
                 && ! $user->subscription($name)->canceled()
-                && ! $user->conversions()->exists());
+                && ! $user->conversions()->notFailed()->exists());
 
         foreach ($users as $user) {
             if ($this->option('dry-run')) {

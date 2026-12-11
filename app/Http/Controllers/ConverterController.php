@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ProcessConversion;
 use App\Mail\ConversionFeedback;
 use App\Models\Conversion;
 use App\Models\ConversionFailure;
 use App\Models\Plan;
+use App\Models\User;
 use App\Poker\CoinPokerConverter;
 use App\Poker\ConverterOptions;
 use App\Support\UploadLimits;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -38,7 +41,16 @@ class ConverterController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
+    {
+        $response = $this->handleStore($request);
+
+        // The upload form posts with XHR so it can draw a progress bar: it wants to know where to go next, not to
+        // follow a redirect. Errors were flashed to the session as usual, so the page it goes to shows them.
+        return $request->expectsJson() ? response()->json(['redirect' => $response->getTargetUrl()]) : $response;
+    }
+
+    private function handleStore(Request $request): RedirectResponse
     {
         $maxKb = (int) config('pokerhandsconverter.max_upload_kb');
 
@@ -69,8 +81,12 @@ class ConverterController extends Controller
         $includeSplashPots = $request->boolean('include_splash_pots');
 
         $uploaded = $validated['file'];
-        $raw = file_get_contents($uploaded->getRealPath()) ?: '';
 
+        // A big file is converted in the background, so here it is only peeked at: the checks below need the start.
+        $inBackground = (int) $uploaded->getSize() > (int) config('pokerhandsconverter.async_threshold_kb') * 1024;
+        $raw = ($inBackground
+            ? file_get_contents($uploaded->getRealPath(), false, null, 0, 262144)
+            : file_get_contents($uploaded->getRealPath())) ?: '';
         if (trim($raw) === '') {
             return $this->reject($request, $uploaded, 'empty', 'That file looks empty.');
         }
@@ -99,13 +115,19 @@ class ConverterController extends Controller
                 ]),
             ]);
 
-            $options = ConverterOptions::fromConfig(array_filter([
+            $overrides = array_filter([
                 'timezone_mode' => $validated['timezone_mode'] ?? null,
                 'hero_name' => $user->heroName() !== 'Hero' ? $user->heroName() : null,
             ]) + [
                 'include_bomb_pots' => $includeBombPots,
                 'include_splash_pots' => $includeSplashPots,
-            ]);
+            ];
+
+            if ($inBackground) {
+                return $this->queueConversion($user, $uploaded, $overrides);
+            }
+
+            $options = ConverterOptions::fromConfig($overrides);
 
             $result = (new CoinPokerConverter($options))->convert($raw);
 
@@ -180,6 +202,15 @@ class ConverterController extends Controller
     {
         $this->authorizeViewer($request, $conversion);
 
+        if ($conversion->status !== Conversion::STATUS_DONE) {
+            return view('converter.pending', [
+                'conversion' => $conversion,
+                'upgradePlan' => $conversion->error_reason === 'stakes_cap' && $conversion->max_big_blind
+                    ? Plan::upgradeFor($conversion->user->currentPlan(), (float) $conversion->max_big_blind)
+                    : null,
+            ]);
+        }
+
         return view('converter.show', [
             'conversion' => $conversion,
             'preview' => $conversion->outputExists() ? $this->preview($conversion) : null,
@@ -207,6 +238,34 @@ class ConverterController extends Controller
         }
 
         return mb_strcut($head, 0, $bytes, 'UTF-8').'...';
+    }
+
+    /** Polled by the progress page while a big file is converted in the background. */
+    public function status(Request $request, Conversion $conversion): JsonResponse
+    {
+        $this->authorizeViewer($request, $conversion);
+
+        return response()->json(['status' => $conversion->status, 'progress' => (int) $conversion->progress]);
+    }
+
+    /** Keep the upload and hand it to the queue worker; the user lands on the progress page. */
+    private function queueConversion(User $user, UploadedFile $uploaded, array $overrides): RedirectResponse
+    {
+        $size = (int) $uploaded->getSize();
+        $source = $uploaded->storeAs('uploads/'.$user->id, Str::uuid()->toString().'.txt', 'local');
+
+        $conversion = $user->conversions()->create([
+            'original_filename' => $uploaded->getClientOriginalName(),
+            'output_path' => '',
+            'input_bytes' => $size,
+            'status' => Conversion::STATUS_PROCESSING,
+            'progress' => 0,
+            'source_path' => $source,
+        ]);
+
+        ProcessConversion::dispatch($conversion->id, $overrides);
+
+        return redirect()->route('conversions.show', $conversion);
     }
 
     public function download(Request $request, Conversion $conversion): StreamedResponse
