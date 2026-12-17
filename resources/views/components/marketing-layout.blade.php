@@ -163,7 +163,7 @@
                         PokerHands<span class="text-indigo-600">Converter</span>
                     </div>
                     <p class="mt-3 text-sm text-slate-500">
-                        {{ __('Convert CoinPoker hand histories into a format PokerTracker 4 reads, so your tracker and HUD just work.') }}
+                        {{ __('Convert CoinPoker hand histories into a format PokerTracker 4 reads, so you can study your sessions after you play.') }}
                     </p>
                 </div>
                 <div class="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3">
