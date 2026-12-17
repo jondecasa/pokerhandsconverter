@@ -25,34 +25,30 @@ class SubscriberController extends Controller
     /** Package filter value for subscriptions whose Stripe price matches no current package. */
     public const UNMATCHED = 'unmatched';
 
+    /** Package filter value (and row status) for registered users who never subscribed. */
+    public const NOT_SUBSCRIBED = 'none';
+
     public function index(Request $request): View
     {
         $plans = Plan::ordered()->get();
         $plansByPriceKey = $plans->keyBy(fn (Plan $plan) => $plan->priceKey());
 
-        $all = Subscription::query()
-            ->where('type', config('pokerhandsconverter.subscription_name', 'default'))
-            ->with(['user' => fn ($query) => $query->withCount(['conversions' => fn ($conversions) => $conversions->where('status', 'done')])])
-            ->latest()
-            ->get()
-            ->each(function (Subscription $subscription) use ($plansByPriceKey) {
-                $subscription->package = $plansByPriceKey->get($subscription->stripe_price);
-                $subscription->status_key = self::statusKey($subscription);
-            })
-            ->toBase();
+        $all = $this->rows($plansByPriceKey);
 
         $package = (string) $request->query('package', '');
         $status = (string) $request->query('status', '');
-        $package = $package === self::UNMATCHED || $plans->contains('slug', $package) ? $package : '';
+        $package = in_array($package, [self::UNMATCHED, self::NOT_SUBSCRIBED], true) || $plans->contains('slug', $package) ? $package : '';
         $status = array_key_exists($status, self::STATUSES) ? $status : '';
 
         // Each dropdown counts what the other filter leaves, so the numbers always match the rows you would get.
         $byPackage = $this->filterByPackage($all, $package);
         $byStatus = $this->filterByStatus($all, $status);
 
-        $packageOptions = $plans->mapWithKeys(fn (Plan $plan) => [
+        $packageOptions = collect([
+            self::NOT_SUBSCRIBED => ['label' => 'Non subscribed', 'count' => $this->filterByPackage($byStatus, self::NOT_SUBSCRIBED)->count()],
+        ])->merge($plans->mapWithKeys(fn (Plan $plan) => [
             $plan->slug => ['label' => $plan->name, 'count' => $this->filterByPackage($byStatus, $plan->slug)->count()],
-        ]);
+        ]));
         $unmatched = $this->filterByPackage($byStatus, self::UNMATCHED)->count();
         if ($unmatched > 0 || $package === self::UNMATCHED) {
             $packageOptions[self::UNMATCHED] = ['label' => 'Other (no matching package)', 'count' => $unmatched];
@@ -64,13 +60,57 @@ class SubscriberController extends Controller
         ]);
 
         return view('admin.subscribers.index', [
-            'subscriptions' => $this->filterByStatus($byPackage, $status)->values(),
+            'rows' => $this->filterByStatus($byPackage, $status)->values(),
+            'allCount' => $byStatus->count(),
             'packageOptions' => $packageOptions,
             'statusOptions' => $statusOptions,
             'package' => $package,
             'status' => $status,
             'total' => $all->count(),
         ]);
+    }
+
+    /**
+     * One row per subscription, plus one for every registered user who has none, newest user first.
+     *
+     * @param  Collection<string, Plan>  $plansByPriceKey
+     * @return Collection<int, object{user: User|null, subscription: Subscription|null, package: Plan|null, status_key: string}>
+     */
+    private function rows(Collection $plansByPriceKey): Collection
+    {
+        $users = User::query()
+            ->withCount(['conversions' => fn ($conversions) => $conversions->where('status', 'done')])
+            ->get()
+            ->keyBy('id');
+
+        $subscriptions = Subscription::query()
+            ->where('type', config('pokerhandsconverter.subscription_name', 'default'))
+            ->latest()
+            ->get()
+            ->toBase();
+
+        $subscribed = $subscriptions->map(fn (Subscription $subscription) => (object) [
+            'user' => $users->get($subscription->user_id),
+            'subscription' => $subscription,
+            'package' => $plansByPriceKey->get($subscription->stripe_price),
+            'status_key' => self::statusKey($subscription),
+        ]);
+
+        $others = $users->except($subscriptions->pluck('user_id')->all())->values()->toBase()->map(fn (User $user) => (object) [
+            'user' => $user,
+            'subscription' => null,
+            'package' => null,
+            'status_key' => self::NOT_SUBSCRIBED,
+        ]);
+
+        // A subscription whose user was deleted has no sign-up date: it goes by its own.
+        return $subscribed->concat($others)
+            ->sortByDesc(fn (object $row) => [
+                ($row->user?->created_at ?? $row->subscription?->created_at)?->getTimestamp() ?? 0,
+                $row->user?->id ?? 0,
+                $row->subscription?->created_at?->getTimestamp() ?? 0,
+            ])
+            ->values();
     }
 
     /**
@@ -89,19 +129,20 @@ class SubscriberController extends Controller
         };
     }
 
-    /** @param  Collection<int, Subscription>  $subscriptions */
-    private function filterByPackage(Collection $subscriptions, string $package): Collection
+    /** @param  Collection<int, object>  $rows */
+    private function filterByPackage(Collection $rows, string $package): Collection
     {
         return match ($package) {
-            '' => $subscriptions,
-            self::UNMATCHED => $subscriptions->filter(fn (Subscription $s) => $s->package === null),
-            default => $subscriptions->filter(fn (Subscription $s) => $s->package?->slug === $package),
+            '' => $rows,
+            self::NOT_SUBSCRIBED => $rows->filter(fn (object $row) => $row->subscription === null),
+            self::UNMATCHED => $rows->filter(fn (object $row) => $row->subscription !== null && $row->package === null),
+            default => $rows->filter(fn (object $row) => $row->package?->slug === $package),
         };
     }
 
-    /** @param  Collection<int, Subscription>  $subscriptions */
-    private function filterByStatus(Collection $subscriptions, string $status): Collection
+    /** @param  Collection<int, object>  $rows */
+    private function filterByStatus(Collection $rows, string $status): Collection
     {
-        return $status === '' ? $subscriptions : $subscriptions->filter(fn (Subscription $s) => $s->status_key === $status);
+        return $status === '' ? $rows : $rows->filter(fn (object $row) => $row->status_key === $status);
     }
 }

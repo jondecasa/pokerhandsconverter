@@ -15,7 +15,7 @@
                     <label for="filter-package" class="block text-xs font-medium text-gray-500">Subscription</label>
                     <select id="filter-package" name="package" onchange="this.form.submit()"
                             class="mt-1 rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="">All packages</option>
+                        <option value="">All users ({{ $allCount }})</option>
                         @foreach ($packageOptions as $value => $option)
                             <option value="{{ $value }}" @selected($package === $value)>{{ $option['label'] }} ({{ $option['count'] }})</option>
                         @endforeach
@@ -36,7 +36,7 @@
                 <noscript><button class="rounded-lg bg-gray-800 px-3 py-2 text-sm text-white">Filter</button></noscript>
 
                 <p class="ml-auto pb-2 text-sm text-gray-500">
-                    {{ $subscriptions->count() }} of {{ $total }}
+                    {{ $rows->count() }} of {{ $total }}
                     @if ($package !== '' || $status !== '')
                         · <a href="{{ route('admin.subscribers.index') }}" class="text-indigo-600 hover:underline">Clear filters</a>
                     @endif

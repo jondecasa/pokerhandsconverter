@@ -108,10 +108,57 @@ class AdminSubscribersTest extends TestCase
         $this->actingAs($admin)->get('/admin/subscribers?package=low&status=canceling')
             ->assertSee('Leaving Lea')
             ->assertDontSee(['Active Ann', 'Trial Tom'])
-            ->assertSee('1 of 5');
+            ->assertSee('1 of 6');
 
         $this->actingAs($admin)->get('/admin/subscribers?package=nope&status=nope')
             ->assertOk()
-            ->assertSee('5 of 5');
+            ->assertSee('6 of 6');
+    }
+
+    #[Test]
+    public function every_registered_user_is_listed_newest_first_with_or_without_a_package(): void
+    {
+        $low = Plan::factory()->create(['name' => 'Low Stakes', 'slug' => 'low', 'stripe_price_id' => 'price_low']);
+        $admin = User::factory()->create(['name' => 'Admin Ada', 'email_verified_at' => now(), 'is_admin' => true, 'created_at' => now()->subYear()]);
+
+        $old = User::factory()->create(['name' => 'Old Olga', 'created_at' => now()->subDays(20)]);
+        $middle = User::factory()->create(['name' => 'Middle Max', 'created_at' => now()->subDays(10)]);
+        User::factory()->create(['name' => 'New Nora', 'created_at' => now()->subHour()]);
+
+        // The oldest sign-up subscribed today: the order follows the sign-up, not the subscription.
+        Subscription::factory()->for($old, 'user')->create(['type' => 'default', 'stripe_price' => $low->priceKey(), 'stripe_status' => 'active']);
+        Conversion::factory()->for($middle)->count(2)->create();
+
+        $this->actingAs($admin)->get('/admin/subscribers')
+            ->assertOk()
+            ->assertSeeInOrder(['New Nora', 'Middle Max', 'Old Olga', 'Admin Ada'])
+            ->assertSee('All users (4)')
+            ->assertSee('Non subscribed (3)')
+            ->assertSee('Low Stakes (1)')
+            ->assertSee('Registered')
+            ->assertSee('4 of 4');
+
+        $this->actingAs($admin)->get('/admin/subscribers?package=none')
+            ->assertSee(['New Nora', 'Middle Max', 'Not subscribed'])
+            ->assertDontSee('Old Olga')
+            ->assertSee('3 of 4')
+            ->assertSee('All users (4)');
+
+        $this->actingAs($admin)->get('/admin/subscribers?package=low')
+            ->assertSee('Old Olga')
+            ->assertDontSee(['New Nora', 'Middle Max'])
+            ->assertSee('1 of 4');
+    }
+
+    #[Test]
+    public function a_user_who_subscribed_again_is_not_listed_as_non_subscribed(): void
+    {
+        $low = Plan::factory()->create(['name' => 'Low Stakes', 'slug' => 'low', 'stripe_price_id' => 'price_low']);
+        $back = User::factory()->create(['name' => 'Back Ben']);
+        Subscription::factory()->for($back, 'user')->create(['type' => 'default', 'stripe_price' => $low->priceKey(), 'stripe_status' => 'canceled', 'ends_at' => now()->subMonth()]);
+        Subscription::factory()->for($back, 'user')->create(['type' => 'default', 'stripe_price' => $low->priceKey(), 'stripe_status' => 'active']);
+
+        $this->actingAs($this->admin())->get('/admin/subscribers?package=none')->assertDontSee('Back Ben');
+        $this->actingAs($this->admin())->get('/admin/subscribers?package=low')->assertSee('Back Ben')->assertSee('Low Stakes (2)');
     }
 }
