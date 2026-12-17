@@ -19,7 +19,7 @@
     "Create account": "建立帳號",
     "Terms": "服務條款",
     "Privacy": "隱私權政策",
-    "Convert CoinPoker hand histories into a format PokerTracker 4 reads, so your tracker and HUD just work.": "將 CoinPoker 牌譜轉換成 PokerTracker 4 能讀取的格式，讓你的追蹤軟體與 HUD 順利運作。",
+    "Convert CoinPoker hand histories into a format PokerTracker 4 reads, so you can study your sessions after you play.": "將 CoinPoker 牌譜轉換成 PokerTracker 4 能讀取的格式，讓你在打完牌後研究自己的牌局。",
     "© :year PokerHandsConverter. Not affiliated with, endorsed by, or sponsored by CoinPoker, PokerTracker or Hold'em Manager.": "© :year PokerHandsConverter。與 CoinPoker、PokerTracker 或 Hold'em Manager 無任何隸屬、背書或贊助關係。",
     "We use cookies to keep you signed in and to run the site. We don’t use them for advertising or third-party tracking. See our :link.": "我們使用 Cookie 來維持你的登入狀態並讓網站正常運作，不會用於廣告或第三方追蹤。詳見我們的:link。",
     "privacy policy": "隱私權政策",
@@ -38,7 +38,7 @@
     "Formatted for the trackers you already use": "針對你已在使用的追蹤軟體調整格式",
 
     "almost": "幾乎",
-    "CoinPoker's export is :almost right — and \"almost\" breaks your HUD": "CoinPoker 的匯出檔:almost正確——而「幾乎」就足以讓你的 HUD 失靈",
+    "CoinPoker's export is :almost right — and \"almost\" breaks the import": "CoinPoker 的匯出檔:almost正確——而「幾乎」就足以讓匯入失敗",
     "The layout looks familiar, but four small differences are enough for trackers to reject the file or import it with wrong numbers.": "版面看起來很眼熟，但只要有四個小差異，就足以讓追蹤軟體拒絕匯入檔案，或是匯入後數字全錯。",
     "The header": "牌局標頭",
     "Files start with \"CoinPoker Hand #\" and use codes like \"NLH\". PokerTracker 4 looks for a different header and the full game name \"Hold'em No Limit\".": "檔案以「CoinPoker Hand #」開頭，並使用「NLH」這類代碼。PokerTracker 4 需要的是不同的標頭，以及完整的遊戲名稱「Hold'em No Limit」。",
@@ -56,7 +56,7 @@
     "We reformat it": "我們幫你重新排版",
     "Every part the tracker reads — the header, game type, amounts, timestamps and the summary — is rewritten into the exact layout PokerTracker 4 expects. Cash games and tournaments are handled automatically.": "追蹤軟體會讀取的每個部分——標頭、遊戲類型、金額、時間戳記與摘要——都會改寫成 PokerTracker 4 所要求的確切格式。現金桌與錦標賽皆自動處理。",
     "Import and review": "匯入並檢視",
-    "Download the converted .txt, point PokerTracker 4 at it, and your HUD lights up. Past conversions stay in your history to re-download.": "下載轉換後的 .txt，讓 PokerTracker 4 匯入它，你的 HUD 就會亮起來。過去的轉換記錄會保留在歷史紀錄中，可隨時重新下載。",
+    "Download the converted .txt, point PokerTracker 4 at it, and your stats are ready to study. Past conversions stay in your history to re-download.": "下載轉換後的 .txt，讓 PokerTracker 4 匯入它，你的數據就能拿來研究了。過去的轉換記錄會保留在歷史紀錄中，可隨時重新下載。",
     "Go to the converter": "前往轉換器",
     "Create an account to start": "建立帳號開始使用",
 

@@ -145,7 +145,7 @@
     <section class="mx-auto max-w-7xl px-6 py-20">
         <div class="mx-auto max-w-2xl text-center">
             <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                {!! __('CoinPoker\'s export is :almost right — and "almost" breaks your HUD', ['almost' => '<span class="text-red-500">'.e(__('almost')).'</span>']) !!}
+                {!! __('CoinPoker\'s export is :almost right — and "almost" breaks the import', ['almost' => '<span class="text-red-500">'.e(__('almost')).'</span>']) !!}
             </h2>
             <p class="mt-4 text-lg text-slate-600">
                 {{ __('The layout looks familiar, but four small differences are enough for trackers to reject the file or import it with wrong numbers.') }}
@@ -179,7 +179,7 @@
                 @foreach ([
                     ['1', __('Upload your file'), __('Drop in the .txt CoinPoker exported. Cash games and tournaments, single hands or full sessions.')],
                     ['2', __('We reformat it'), __('Every part the tracker reads — the header, game type, amounts, timestamps and the summary — is rewritten into the exact layout PokerTracker 4 expects. Cash games and tournaments are handled automatically.')],
-                    ['3', __('Import and review'), __('Download the converted .txt, point PokerTracker 4 at it, and your HUD lights up. Past conversions stay in your history to re-download.')],
+                    ['3', __('Import and review'), __('Download the converted .txt, point PokerTracker 4 at it, and your stats are ready to study. Past conversions stay in your history to re-download.')],
                 ] as [$n, $t, $d])
                     <div class="relative rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
                         <div class="grid h-10 w-10 place-items-center rounded-full bg-indigo-600 text-sm font-bold text-white">{{ $n }}</div>
