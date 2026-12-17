@@ -41,6 +41,6 @@ Review your own game once you have finished playing:
 
 ## What to look at when you study
 
-Your own numbers are where the value is: how often you [enter pots](/blog/what-is-vpip-in-poker-meaning-formula), [raise first in](/blog/raise-first-in-rfi-poker-stat-explained), [continuation bet](/blog/cbet-percentage-poker-stat-explained) and [fold to 3-bets](/blog/fold-to-3bet-poker-stat-explained). Make sure you have [enough hands](/blog/sample-size-reliable-poker-stats) before drawing conclusions. If you would rather not use a tracker at all, see [how to review hands without a HUD](/blog/review-poker-hands-without-a-hud).
+Your own numbers are where the value is: how often you [enter pots](/blog/understanding-vpip-pfr-3bet-hud-stats), [raise first in](/blog/raise-first-in-rfi-poker-stat-explained), [continuation bet](/blog/cbet-percentage-poker-stat-explained) and [fold to 3-bets](/blog/fold-to-3bet-poker-stat-explained). Make sure you have [enough hands](/blog/sample-size-reliable-poker-stats) before drawing conclusions. If you would rather not use a tracker at all, see [how to review hands without a HUD](/blog/review-poker-hands-without-a-hud).
 
 *This article summarises CoinPoker's published policy and is not an official statement from CoinPoker. PokerHandsConverter is not affiliated with CoinPoker.*

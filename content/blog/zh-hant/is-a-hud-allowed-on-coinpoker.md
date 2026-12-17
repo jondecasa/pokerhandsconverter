@@ -43,6 +43,6 @@ CoinPoker 頁面上的清單並非全部。違規可能導致警告、帳號限�
 
 ## 研究時該看什麼
 
-真正有價值的是你自己的數字：你多常[入池](/zh-hant/blog/what-is-vpip-in-poker-meaning-formula)、[首先加注](/zh-hant/blog/raise-first-in-rfi-poker-stat-explained)、[持續下注](/zh-hant/blog/cbet-percentage-poker-stat-explained)、[面對 3-bet 棄牌](/zh-hant/blog/fold-to-3bet-poker-stat-explained)。下結論前先確認[樣本量足夠](/zh-hant/blog/sample-size-reliable-poker-stats)。如果你完全不想用追蹤軟體，可以參考[沒有 HUD 時如何檢討手牌](/zh-hant/blog/review-poker-hands-without-a-hud)。
+真正有價值的是你自己的數字：你多常[入池](/zh-hant/blog/understanding-vpip-pfr-3bet-hud-stats)、[首先加注](/zh-hant/blog/raise-first-in-rfi-poker-stat-explained)、[持續下注](/zh-hant/blog/cbet-percentage-poker-stat-explained)、[面對 3-bet 棄牌](/zh-hant/blog/fold-to-3bet-poker-stat-explained)。下結論前先確認[樣本量足夠](/zh-hant/blog/sample-size-reliable-poker-stats)。如果你完全不想用追蹤軟體，可以參考[沒有 HUD 時如何檢討手牌](/zh-hant/blog/review-poker-hands-without-a-hud)。
 
 *本文整理 CoinPoker 公開發布的政策，並非 CoinPoker 的官方聲明。PokerHandsConverter 與 CoinPoker 沒有任何隸屬關係。*
