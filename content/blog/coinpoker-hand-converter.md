@@ -49,10 +49,11 @@ The output is made for PokerTracker 4, and Hold'em Manager 3 and similar tracker
 - [Import CoinPoker hands into PokerTracker 4](/blog/import-coinpoker-hands-pokertracker-4)
 - [Import CoinPoker hands into Hold'em Manager 3](/blog/import-coinpoker-hands-holdem-manager-3)
 - [Import CoinPoker hands into Hand2Note](/blog/import-coinpoker-hands-hand2note)
+- [Tournament hand histories in PokerTracker 4](/blog/coinpoker-tournament-hand-history-pokertracker)
 
 ## What a converter can't do
 
-CoinPoker doesn't write hand histories to your computer while you play, so no converter can give you a live HUD. You play your session, export, convert, import and review. A converter also can't recover hands that are missing from CoinPoker's export.
+CoinPoker doesn't write hand histories to your computer while you play, so no converter can give you a live HUD, and [CoinPoker doesn't allow third-party HUDs](/blog/is-a-hud-allowed-on-coinpoker) anyway. You play your session, close the client, then export, convert, import and review. A converter also can't recover hands that are missing from CoinPoker's export.
 
 ## Frequently asked questions
 

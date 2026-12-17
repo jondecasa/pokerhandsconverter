@@ -3,13 +3,13 @@ title: "PokerTracker 4 vs Hold'em Manager 3 for CoinPoker: Which Should You Use?
 slug: pokertracker-4-vs-holdem-manager-3-coinpoker
 excerpt: "Both trackers work fine with CoinPoker hands once converted — here's what actually differs between them so you can pick one."
 meta_title: "PokerTracker 4 vs Hold'em Manager 3 for CoinPoker"
-meta_description: "Comparing PokerTracker 4 and Hold'em Manager 3 for tracking CoinPoker hands — report depth, HUD setup, and which one fits your workflow."
+meta_description: "Comparing PokerTracker 4 and Hold'em Manager 3 for tracking CoinPoker hands — report depth, ease of use, and which one fits your study routine."
 published: true
 ---
 
 ## Same job, different tools
 
-PokerTracker 4 and Hold'em Manager 3 both do the same core job — import hand histories, compute stats, and feed a HUD at the table — and both work fine with CoinPoker hands once they're converted to a format either one recognizes. The choice between them mostly comes down to interface preference and which one your study group or coaching material already uses, not raw capability.
+PokerTracker 4 and Hold'em Manager 3 both do the same core job — import hand histories, and compute stats — and both work fine with CoinPoker hands once they're converted to a format either one recognizes. On CoinPoker that means studying after your session: [third-party HUDs are not allowed at its tables](/blog/is-a-hud-allowed-on-coinpoker). The choice between them mostly comes down to interface preference and which one your study group or coaching material already uses, not raw capability.
 
 ## PokerTracker 4
 

@@ -43,4 +43,4 @@ After your first full download, request only the new date range each time. Small
 
 ## What you won't get
 
-Because there is no live feed, there is no real-time HUD for CoinPoker, and PokerTracker 4 won't import the hands automatically. The workflow is: play, request, import, review. If you haven't chosen a tracker yet, [PokerTracker 4 vs Hold'em Manager 3 for CoinPoker](/blog/pokertracker-4-vs-holdem-manager-3-coinpoker) compares the two.
+Because there is no live feed, there is no real-time HUD for CoinPoker, and PokerTracker 4 won't import the hands automatically. [Third-party HUDs are not allowed on CoinPoker](/blog/is-a-hud-allowed-on-coinpoker), so keep it closed while you play. The workflow is: play, request, import, review. If you haven't chosen a tracker yet, [PokerTracker 4 vs Hold'em Manager 3 for CoinPoker](/blog/pokertracker-4-vs-holdem-manager-3-coinpoker) compares the two.

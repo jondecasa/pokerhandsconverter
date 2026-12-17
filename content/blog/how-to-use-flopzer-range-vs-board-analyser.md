@@ -83,3 +83,5 @@ The best way to build intuition is to take a real hand from your sessions, load 
 ## Limits to keep in mind
 
 Flopzer works with one opponent, so it does not calculate multiway pots. Ranges are a model: a real opponent can deviate from them, so use the output to form questions about a spot, not as a verdict. And your last ranges and board are remembered in that browser, so on a shared computer clear them before you leave.
+
+**If you play on CoinPoker:** use study tools like this one with the CoinPoker client closed. Its [rules on third-party tools](/blog/is-a-hud-allowed-on-coinpoker) prohibit training and analysis aids during play.

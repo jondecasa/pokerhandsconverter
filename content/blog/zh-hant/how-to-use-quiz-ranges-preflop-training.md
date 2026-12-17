@@ -70,3 +70,5 @@ Quiz Ranges 屬於訂閱者專區，與它所依據的 Ranges 區相同。請在
 它不會儲存歷史紀錄，所以看不出你跨日的進步：想追蹤的話請自己做筆記。它測驗的是範圍表本身的內容，無法告訴你某張範圍表是否適合你的牌桌，因為對手棄牌太多或跟注太多都會改變最佳打法。把範圍表當作你的基準，把測驗當作讓這個基準變成自動反應的方法。
 
 當牌局進入翻牌後，下一個工具是 **Flopzer** 範圍分析器：請見[如何使用 Flopzer](/zh-hant/blog/how-to-use-flopzer-range-vs-board-analyser)。
+
+**如果你在 CoinPoker 打牌：**使用這類研究工具時請先關閉 CoinPoker 用戶端。它的[第三方工具規定](/zh-hant/blog/is-a-hud-allowed-on-coinpoker)禁止在打牌時使用訓練與分析輔助。

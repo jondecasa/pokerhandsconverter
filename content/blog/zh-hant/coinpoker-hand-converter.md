@@ -51,10 +51,11 @@ CoinPoker 匯出的格式接近追蹤軟體所預期的 PokerStars 風格，但�
 - [把 CoinPoker 牌譜匯入 PokerTracker 4](/zh-hant/blog/import-coinpoker-hands-pokertracker-4)
 - [把 CoinPoker 牌譜匯入 Hold'em Manager 3](/zh-hant/blog/import-coinpoker-hands-holdem-manager-3)
 - [把 CoinPoker 牌譜匯入 Hand2Note](/zh-hant/blog/import-coinpoker-hands-hand2note)
+- [在 PokerTracker 4 匯入錦標賽牌譜](/zh-hant/blog/coinpoker-tournament-hand-history-pokertracker)
 
 ## 轉換器做不到的事
 
-CoinPoker 不會在你打牌時把牌譜寫進電腦，所以任何轉換器都無法提供即時 HUD。流程是打完牌後匯出、轉換、匯入、檢討。轉換器也無法找回 CoinPoker 匯出檔裡缺少的手牌。
+CoinPoker 不會在你打牌時把牌譜寫進電腦，所以任何轉換器都無法提供即時 HUD，而且 [CoinPoker 本來就不允許第三方 HUD](/zh-hant/blog/is-a-hud-allowed-on-coinpoker)。流程是打完牌、關閉用戶端，再匯出、轉換、匯入、檢討。轉換器也無法找回 CoinPoker 匯出檔裡缺少的手牌。
 
 ## 常見問題
 

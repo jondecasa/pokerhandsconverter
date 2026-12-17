@@ -41,7 +41,7 @@ Menu names and positions can change between versions of the app, so if something
 
 ## What about a live HUD?
 
-Because CoinPoker doesn't write real-time hand histories, there is no live feed for a tracker to read while you play. The workflow is: play your session, request the hands, import them, and study your stats afterwards. If you want to understand what those numbers mean once they're in your tracker, [understanding VPIP, PFR and 3-bet%](/blog/understanding-vpip-pfr-3bet-hud-stats) is a good place to start.
+Because CoinPoker doesn't write real-time hand histories, there is no live feed for a tracker to read while you play. CoinPoker's rules also [prohibit third-party HUDs at the tables](/blog/is-a-hud-allowed-on-coinpoker). The workflow is: play your session, request the hands, import them, and study your stats afterwards. If you want to understand what those numbers mean once they're in your tracker, [understanding VPIP, PFR and 3-bet%](/blog/understanding-vpip-pfr-3bet-hud-stats) is a good place to start.
 
 ## The file isn't ready for your tracker yet
 

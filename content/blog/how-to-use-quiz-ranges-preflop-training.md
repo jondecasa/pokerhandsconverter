@@ -68,3 +68,5 @@ Do not read the result as a grade. Read it as a to-do list.
 It does not save a history, so it will not show your progress across days: keep your own note if you want to track it. And it tests the charts as they are written; it cannot tell you whether a chart is right for your table, since opponents who fold too much or call too much change the best play. Treat the charts as your baseline and the quiz as the way to make that baseline automatic.
 
 When a spot goes past preflop, the next tool is the **Flopzer** range analyser: see [how to use Flopzer](/blog/how-to-use-flopzer-range-vs-board-analyser).
+
+**If you play on CoinPoker:** use study tools like this one with the CoinPoker client closed. Its [rules on third-party tools](/blog/is-a-hud-allowed-on-coinpoker) prohibit training and analysis aids during play.

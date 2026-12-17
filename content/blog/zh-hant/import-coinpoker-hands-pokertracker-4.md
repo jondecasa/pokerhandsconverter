@@ -45,4 +45,4 @@ CoinPoker 的現金桌與錦標賽要分開下載，所以兩種都打的話，�
 
 ## 你得不到的東西
 
-因為沒有即時資料，CoinPoker 沒有即時 HUD，PokerTracker 4 也不會自動匯入這些牌。實際流程是：打牌、申請、匯入、檢討。如果你還沒選好追蹤軟體，[CoinPoker 玩家該用 PokerTracker 4 還是 Hold'em Manager 3？](/zh-hant/blog/pokertracker-4-vs-holdem-manager-3-coinpoker) 比較了兩者。
+因為沒有即時資料，CoinPoker 沒有即時 HUD，PokerTracker 4 也不會自動匯入這些牌。[CoinPoker 不允許第三方 HUD](/zh-hant/blog/is-a-hud-allowed-on-coinpoker)，打牌時請保持關閉。實際流程是：打牌、申請、匯入、檢討。如果你還沒選好追蹤軟體，[CoinPoker 玩家該用 PokerTracker 4 還是 Hold'em Manager 3？](/zh-hant/blog/pokertracker-4-vs-holdem-manager-3-coinpoker) 比較了兩者。

@@ -43,7 +43,7 @@ published: true
 
 ## 那即時 HUD 呢？
 
-因為 CoinPoker 不會即時寫入牌譜，追蹤軟體在你打牌時沒有任何即時資料可讀。實際流程是：打完一場、申請牌譜、匯入，然後在事後研究數據。匯入追蹤軟體之後，想了解那些數字的意義，可以先讀 [認識 VPIP、PFR 與 3-Bet%](/zh-hant/blog/understanding-vpip-pfr-3bet-hud-stats)。
+因為 CoinPoker 不會即時寫入牌譜，追蹤軟體在你打牌時沒有任何即時資料可讀。CoinPoker 的規定也[禁止在牌桌上使用第三方 HUD](/zh-hant/blog/is-a-hud-allowed-on-coinpoker)。實際流程是：打完一場、申請牌譜、匯入，然後在事後研究數據。匯入追蹤軟體之後，想了解那些數字的意義，可以先讀 [認識 VPIP、PFR 與 3-Bet%](/zh-hant/blog/understanding-vpip-pfr-3bet-hud-stats)。
 
 ## 這個檔案還不能直接給追蹤軟體用
 

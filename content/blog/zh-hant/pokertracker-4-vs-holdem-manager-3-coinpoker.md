@@ -5,13 +5,13 @@ locale: zh-Hant
 translation_of: pokertracker-4-vs-holdem-manager-3-coinpoker
 excerpt: "兩款追蹤軟體在轉換後都能正常處理 CoinPoker 手牌——以下說明兩者實際的差異，幫助你做出選擇。"
 meta_title: "CoinPoker 該用 PokerTracker 4 還是 Hold'em Manager 3？"
-meta_description: "比較 PokerTracker 4 與 Hold'em Manager 3 用於追蹤 CoinPoker 手牌的差異——報表深度、HUD 設定，以及哪一款適合你的工作流程。"
+meta_description: "比較 PokerTracker 4 與 Hold'em Manager 3 用於追蹤 CoinPoker 手牌的差異——報表深度、易用程度，以及哪一款適合你的研究習慣。"
 published: true
 ---
 
 ## 同樣的工作，不同的工具
 
-PokerTracker 4 與 Hold'em Manager 3 做的是同一件核心工作——匯入牌譜、計算數據，並在牌桌上提供 HUD——而且 CoinPoker 的手牌在轉換為兩者都能辨識的格式之後，兩款都能正常處理。兩者之間的選擇，大多取決於介面偏好，以及你的學習小組或教練的教材已經在用哪一款，而不是實際功能上的差距。
+PokerTracker 4 與 Hold'em Manager 3 做的是同一件核心工作——匯入牌譜並計算數據——而且 CoinPoker 的手牌在轉換為兩者都能辨識的格式之後，兩款都能正常處理。在 CoinPoker 上，這指的是打完牌後的研究：[牌桌上不允許第三方 HUD](/zh-hant/blog/is-a-hud-allowed-on-coinpoker)。兩者之間的選擇，大多取決於介面偏好，以及你的學習小組或教練的教材已經在用哪一款，而不是實際功能上的差距。
 
 ## PokerTracker 4
 
