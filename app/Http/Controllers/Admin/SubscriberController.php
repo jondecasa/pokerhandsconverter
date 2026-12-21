@@ -28,6 +28,9 @@ class SubscriberController extends Controller
     /** Package filter value (and row status) for registered users who never subscribed. */
     public const NOT_SUBSCRIBED = 'none';
 
+    /** Package filter value for users who have (or had) a subscription to any package. */
+    public const SUBSCRIBED_ANY = 'any';
+
     public function index(Request $request): View
     {
         $plans = Plan::ordered()->get();
@@ -37,7 +40,7 @@ class SubscriberController extends Controller
 
         $package = (string) $request->query('package', '');
         $status = (string) $request->query('status', '');
-        $package = in_array($package, [self::UNMATCHED, self::NOT_SUBSCRIBED], true) || $plans->contains('slug', $package) ? $package : '';
+        $package = in_array($package, [self::UNMATCHED, self::NOT_SUBSCRIBED, self::SUBSCRIBED_ANY], true) || $plans->contains('slug', $package) ? $package : '';
         $status = array_key_exists($status, self::STATUSES) ? $status : '';
 
         // Each dropdown counts what the other filter leaves, so the numbers always match the rows you would get.
@@ -45,6 +48,7 @@ class SubscriberController extends Controller
         $byStatus = $this->filterByStatus($all, $status);
 
         $packageOptions = collect([
+            self::SUBSCRIBED_ANY => ['label' => 'Subscribed to any', 'count' => $this->filterByPackage($byStatus, self::SUBSCRIBED_ANY)->count()],
             self::NOT_SUBSCRIBED => ['label' => 'Non subscribed', 'count' => $this->filterByPackage($byStatus, self::NOT_SUBSCRIBED)->count()],
         ])->merge($plans->mapWithKeys(fn (Plan $plan) => [
             $plan->slug => ['label' => $plan->name, 'count' => $this->filterByPackage($byStatus, $plan->slug)->count()],
@@ -134,6 +138,7 @@ class SubscriberController extends Controller
     {
         return match ($package) {
             '' => $rows,
+            self::SUBSCRIBED_ANY => $rows->filter(fn (object $row) => $row->subscription !== null),
             self::NOT_SUBSCRIBED => $rows->filter(fn (object $row) => $row->subscription === null),
             self::UNMATCHED => $rows->filter(fn (object $row) => $row->subscription !== null && $row->package === null),
             default => $rows->filter(fn (object $row) => $row->package?->slug === $package),

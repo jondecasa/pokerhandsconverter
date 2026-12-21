@@ -133,6 +133,7 @@ class AdminSubscribersTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['New Nora', 'Middle Max', 'Old Olga', 'Admin Ada'])
             ->assertSee('All users (4)')
+            ->assertSee('Subscribed to any (1)')
             ->assertSee('Non subscribed (3)')
             ->assertSee('Low Stakes (1)')
             ->assertSee('Registered')
@@ -143,6 +144,12 @@ class AdminSubscribersTest extends TestCase
             ->assertDontSee('Old Olga')
             ->assertSee('3 of 4')
             ->assertSee('All users (4)');
+
+        $this->actingAs($admin)->get('/admin/subscribers?package=any')
+            ->assertSee('Old Olga')
+            ->assertDontSee(['New Nora', 'Middle Max'])
+            ->assertSee('1 of 4')
+            ->assertSee('Non subscribed (3)');
 
         $this->actingAs($admin)->get('/admin/subscribers?package=low')
             ->assertSee('Old Olga')
